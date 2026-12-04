@@ -121,11 +121,15 @@ func obtenerDato(ctx context.Context) (string, error) {
 	return dato, err
 }
 
+// escaparLike neutraliza los comodines de LIKE para tratar q como texto literal.
+func escaparLike(q string) string {
+	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(q)
+}
+
 // buscarDatos devuelve los registros guardados, del mas nuevo al mas viejo.
 // Si q no esta vacio, filtra los que contienen q (sin distinguir mayusculas).
 func buscarDatos(ctx context.Context, q string) ([]registro, error) {
-	// Escapar comodines de LIKE para que q se trate como texto literal.
-	esc := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(q)
+	esc := escaparLike(q)
 	rows, err := db.QueryContext(ctx,
 		`SELECT id, dato, created_at FROM data_devops
 		 WHERE dato ILIKE '%' || $1 || '%'
